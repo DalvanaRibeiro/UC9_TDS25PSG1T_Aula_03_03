@@ -51,12 +51,106 @@ public class JogoDAO {
         
         try (Connection c = ConnectionFactory.getConnection();
                 PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1,j.getTitulo());
+            ps.setString(2,j.getPlataforma());
+            ps.setDouble(3,j.getPreco());
+            ps.setString(4,j.getImagemPath());
+            
+            // Define qual ID será atualizado
+            ps.setInt(5, j.getId());
+            // Executa o UPDATE
+            ps.executeUpdate();
             
             
         } catch (Exception e) {
+            throw new RuntimeException("Erro ao atualizar: " + e.getMessage());
         }
     }
+    //=================================
+    // EXCLUIR (DELETE)
+    //==================================
+    
+    public void excluir(int id){
+        // SQL para deletar pelo ID
+        String sql = "DELETE FROM jogo WHERE id = ?";
+        try (Connection c = ConnectionFactory.getConnection();
+                PreparedStatement ps = c.prepareStatement(sql)){
+            // Define qual ID será excluído
+            ps.setInt(1, id);
+            // Executa o DELETE
+            ps.executeUpdate();
+            
+        } catch (Exception e) {
+            throw new RuntimeException("Erro ao excluir: " + e.getMessage());
+        }
+    }
+    // ==========================
+    // LISTAR (READ)
+    // ==========================
+    public List<Jogo> listar(){
+        // Lista para guardar os jogos
+        List<Jogo> lista = new ArrayList<>();
+        // SQL para buscar todos
+        String sql = "SELECT * FROM jogo ORDER BY titulo";
+        try (Connection c = ConnectionFactory.getConnection();
+             Statement st = c.createStatement();
+             ResultSet rs = st.executeQuery(sql)){
+            // Enquanto houver resultados...
+            while(rs.next()){
+                
+                // Cria um objeto Jogo
+                Jogo j = new Jogo();
+                // Pega dados do banco e coloca no objeto
+                j.setId(rs.getInt("id"));
+                j.setTitulo(rs.getString("titulo"));
+                j.setPlataforma(rs.getString("plataforma"));
+                j.setPreco(rs.getDouble("preco"));
+                j.setImagemPath(rs.getString("imagem_path"));
+                
+                // Adiciona na lista
+                lista.add(j);
+            }
+            
+        } catch (Exception e) {
+            throw new RuntimeException("Erro ao listar: " + e.getMessage());
+        }
+        // Retorna a lista completa
+        return lista;
+    }
+    // =========================
+    // BUSCAR POR ID
+    // ========================
+    public Jogo buscaPorId(int id){
+        String sql = "SELECT * FROM jogo WHERE id = ?";
+        try (Connection c = ConnectionFactory.getConnection();
+                PreparedStatement ps = c.prepareStatement(sql)){
+            // Define ID a buscar
+            ps.setInt(1, id);
+            try (ResultSet rs = ps.executeQuery()){
+                // se encontrou...
+                if(rs.next()){
+                    Jogo j = new Jogo();
+                    
+                    j.setId(rs.getInt("id"));
+                    j.setTitulo(rs.getString("titulo"));
+                    j.setPlataforma(rs.getString("plataforma"));
+                    j.setPreco(rs.getDouble("preco"));
+                    j.setImagemPath(rs.getString("imagem_path"));
+                    return j;
+                    
+                }
+            }
+                    
+            } catch (Exception e) {
+                throw new RuntimeException ("Erro ao buscar: "+ e.getMessage());
+            }
+        // Se não encontrar, retorna null
+        return null;
+            }
+                
+       }
+  
     
     
     
-}
+
